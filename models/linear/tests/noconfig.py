@@ -9,8 +9,10 @@
 
 """
 Check that an app that reads no configuration file meant for it says so, shows its help screen
-and fails, instead of running on its defaults; and that a file named by --config, or one named
-after the app, in the startup directory or the user configuration directory, is enough.
+and fails, instead of running on its defaults; that a file named by --config, or one named
+after the app, in the startup directory or the user configuration directory, is enough; and that
+an app, or the altar plexus, whose configuration has errors, e.g. a missing or malformed file,
+stops instead of running without the settings pyre left out.
 
     python noconfig.py
 """
@@ -19,16 +21,22 @@ import os
 import pathlib
 import shutil
 import subprocess
+import sys
 import tempfile
 
 
 # the examples, relative to me
 EXAMPLES = pathlib.Path(__file__).resolve().parent.parent / "examples"
+# the linear app run by the altar plexus
+PLEXUS = [sys.executable, "-c", "import altar, altar.models.linear; "
+          "raise SystemExit(altar.shells.altar(name='linear').run())"]
+# what an app whose configuration has errors says
+STOPPED = "stopping, since the configuration has errors"
 
 
-def run(files, *args, user=None):
+def run(files, *args, user=None, command=("altar-linear",)):
     """
-    Run {altar-linear} with {args} in a scratch directory that holds {files}, and return its exit
+    Run {command} with {args} in a scratch directory that holds {files}, and return its exit
     status and everything it said; with a user configuration directory that holds the files
     {user}, if any, so that the files of whoever runs the test don't count
     """
@@ -41,7 +49,7 @@ def run(files, *args, user=None):
         for name, text in (user or {}).items():
             (scratch / "config" / "pyre" / name).write_text(text)
         env = {**os.environ, "XDG_CONFIG_HOME": str(scratch / "config")}
-        status = subprocess.run(["altar-linear", *args], cwd=scratch, capture_output=True,
+        status = subprocess.run([*command, *args], cwd=scratch, capture_output=True,
                                 text=True, timeout=600, env=env)
         return status.returncode, status.stdout + status.stderr
     finally:
@@ -70,8 +78,26 @@ def main():
             ("one in the user configuration directory", {}, [], {"linear.pfg": example}),
     ]:
         code, said = run(files, *args, "--job.gpus=0", "--job.tasks=1", user=user)
-        ok = "no configuration file was read" not in said and "usage:" not in said
+        ok = all(text not in said for text in ("no configuration file was read", "usage:", STOPPED))
         if not ok:
+            print("\n".join(f"    {line}" for line in said.splitlines()[-12:]))
+        print(f"{label}: {'ok' if ok else 'FAIL'}")
+        failures += not ok
+
+    # a missing or malformed file: pyre leaves its settings out, and the run stops
+    broken = example + "\nlinear:\n  [ broken\n"
+    for label, files, args, command in [
+            ("a missing file named by --config", {}, ["--config=missing.pfg"], None),
+            ("a malformed file named by --config", {"other.pfg": broken}, ["--config=other.pfg"],
+             None),
+            ("a malformed file named after the app", {"linear.pfg": broken}, [], None),
+            ("a malformed file, under the plexus", {"linear.pfg": broken}, [], PLEXUS),
+    ]:
+        code, said = run(files, *args, "--job.gpus=0", "--job.tasks=1",
+                         command=command or ("altar-linear",))
+        ok = code != 0 and STOPPED in said and "usage:" not in said
+        if not ok:
+            print(f"  exit status {code}")
             print("\n".join(f"    {line}" for line in said.splitlines()[-12:]))
         print(f"{label}: {'ok' if ok else 'FAIL'}")
         failures += not ok
