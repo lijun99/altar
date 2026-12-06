@@ -45,15 +45,19 @@ name the configuration file with `--config`, e.g.
 altar-linear --config=linear_catmip.pfg
 ```
 
-### Configuration parser errors
+### Configuration errors
 
 ```none
-File ".../pyre/parsing/Scanner.py", line 71, in pyre_tokenize
-    match = stream.match(scanner=self, tokenizer=tokenizer)
+journal (altar):
+ -- stopping, since the configuration has errors:
+ --   from the command line argument '--config=linear.pfg': while decoding linear.pfg:
+ --       file='linear.pfg', line=38, column=0: unexpected indentation
 ```
 
-The configuration file is malformed; most often, it contains TAB characters, which `.pfg` files
-don't allow. Replace them with spaces (see {ref}`the configuration files <pyre-config-format>`).
+A configuration file is missing (`file not found`) or malformed. pyre leaves out every setting of
+a malformed file, so AlTar stops instead of running without them. Most often, the file contains
+TAB characters, which `.pfg` files don't allow. Replace them with spaces (see
+{ref}`the configuration files <pyre-config-format>`).
 
 ### YAML configuration files are ignored
 
