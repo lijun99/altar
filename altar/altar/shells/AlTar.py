@@ -11,6 +11,7 @@
 # support
 import altar
 import textwrap
+from . import configuration
 
 
 # the plexus
@@ -44,6 +45,10 @@ class AlTar(altar.plexus, family="altar.shells.altar", namespace="altar"):
         """
         The main entry point
         """
+        # with errors in my configuration, some of its settings were left out
+        if self.pyre_executive.errors:
+            # so stop rather than run without them
+            return configuration.misconfigured(application=self)
         # initialize the job parameters
         self.job.initialize(application=self)
         # activate the appropriate backend (cpu/cuda)
@@ -62,6 +67,10 @@ class AlTar(altar.plexus, family="altar.shells.altar", namespace="altar"):
         """
         Initialize without running, for debug purpose only
         """
+        # with errors in my configuration, some of its settings were left out
+        if self.pyre_executive.errors:
+            # so stop rather than run without them
+            raise SystemExit(configuration.misconfigured(application=self))
         # initialize the job parameters
         self.job.initialize(application=self)
         # activate the appropriate backend (cpu/cuda)

@@ -10,6 +10,7 @@
 
 # support
 import altar
+from . import configuration
 
 
 # the simple application shell
@@ -45,6 +46,10 @@ class Application(altar.application, family="altar.shells.application"):
         # N.B.: the initialization phase must be respectful of the interdependencies of these
         # components; e.g., both {controller} and {model} expect an initialized {rng}
 
+        # with errors in my configuration, some of its settings were left out
+        if self.pyre_executive.errors:
+            # so stop rather than run without them
+            return configuration.misconfigured(application=self)
         # the configuration files that were read
         files = self.configuration_files()
         # without one meant for me, there is nothing to run
@@ -149,10 +154,8 @@ class Application(altar.application, family="altar.shells.application"):
         """
         Check whether i am the one to report, which under mpi is the task with rank 0
         """
-        # get my shell
-        shell = self.shell
-        # under mpi, only rank 0 reports
-        return not (shell.model == "mpi" and shell.world is not None and shell.world.rank != 0)
+        # easy enough
+        return configuration.reporting(application=self)
 
 
     # pyre framework hooks
