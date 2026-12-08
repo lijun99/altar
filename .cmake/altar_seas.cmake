@@ -51,7 +51,7 @@ function(altar_seas_cuda_buildModule)
   # set the include directories
   target_include_directories(
     cudaseasmodule PRIVATE
-    ${CMAKE_INSTALL_PREFIX}/include
+    ${ALTAR_STAGING_INCLUDE}
     ${PYRE_INCLUDE_DIRS}
     ${CMAKE_CUDA_TOOLKIT_INCLUDE_DIRECTORIES}
     ${CMAKE_CURRENT_SOURCE_DIR}/include
@@ -61,7 +61,7 @@ function(altar_seas_cuda_buildModule)
   # set  the link directories
   target_link_directories(
     cudaseasmodule PRIVATE
-    ${CMAKE_INSTALL_PREFIX}/lib
+    ${ALTAR_LINK_LIB}
     )
   # set the libraries to link against
   target_link_libraries(
@@ -83,7 +83,7 @@ function(altar_seas_cuda_buildModule)
   install(
     TARGETS cudaseasmodule
     LIBRARY
-    DESTINATION ${CMAKE_INSTALL_PREFIX}/packages/altar/models/seas/ext
+    DESTINATION ${ALTAR_DEST_PACKAGES}/altar/models/seas/ext
     )
 endfunction(altar_seas_cuda_buildModule)
 
@@ -93,7 +93,7 @@ function(altar_seas_cuda_buildDriver)
   # install the scripts
   install(
     PROGRAMS bin/seas bin/seas.plexus
-    DESTINATION bin
+    DESTINATION ${ALTAR_DEST_BIN}
     )
   # all done
 endfunction(altar_seas_cuda_buildDriver)
