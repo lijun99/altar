@@ -20,7 +20,7 @@ description = "A Bayesian framework for inverse problems"
 readme = "README.md"
 license = { file = "LICENSE" }
 requires-python = ">=3.11"
-dependencies = ["numpy", "h5py", "PyYAML"]
+dependencies = ["numpy", "scipy", "h5py", "PyYAML"]
 
 [project.optional-dependencies]
 # pyre finds the gpus with cuda-python
