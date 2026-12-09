@@ -32,9 +32,14 @@ macro(altar_bundledPyre)
     set(CMAKE_INSTALL_BINDIR ${SKBUILD_NULL_DIR} CACHE PATH "pyre's scripts, left out" FORCE)
     # the libraries and extension modules find altar.libs relative to themselves, from any depth
     # of the packages, so the installed wheel works wherever pip puts it
-    set(CMAKE_INSTALL_RPATH "$ORIGIN")
+    if(APPLE)
+      set(_origin "@loader_path")
+    else()
+      set(_origin "$ORIGIN")
+    endif()
+    set(CMAKE_INSTALL_RPATH "${_origin}")
     foreach(_up .. ../.. ../../.. ../../../.. ../../../../..)
-      list(APPEND CMAKE_INSTALL_RPATH "$ORIGIN/${_up}/altar.libs")
+      list(APPEND CMAKE_INSTALL_RPATH "${_origin}/${_up}/altar.libs")
     endforeach()
     # and the libraries from outside the wheel, e.g. the cuda toolkit's, where they were found
     set(CMAKE_INSTALL_RPATH_USE_LINK_PATH TRUE)
