@@ -119,7 +119,7 @@ function(altar_getVersion)
   find_package(Git REQUIRED)
   # get tag info
   execute_process(
-    COMMAND ${GIT_EXECUTABLE} describe --tags --long --always
+    COMMAND ${GIT_EXECUTABLE} describe --tags --long --always --match "v[0-9]*"
     WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
     RESULT_VARIABLE GIT_DESCRIBE_STATUS
     OUTPUT_VARIABLE GIT_DESCRIBE_VERSION

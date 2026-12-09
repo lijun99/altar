@@ -48,6 +48,8 @@ sdist.include = ["extern/pyre"]
 
 [tool.setuptools_scm]
 local_scheme = "no-local-version"
+# versions from the v<major>.<minor>.<micro> tags only, not others such as seas-koehne2026
+git_describe_command = ["git", "describe", "--dirty", "--tags", "--long", "--match", "v[0-9]*"]
 
 
 # end of file
