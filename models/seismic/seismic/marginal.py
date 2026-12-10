@@ -23,7 +23,12 @@ def cpu_threads():
     The threads of the cpu likelihoods: OMP_NUM_THREADS, or the cpus this process may use
     """
     count = os.environ.get("OMP_NUM_THREADS")
-    return max(1, int(count)) if count else len(os.sched_getaffinity(0))
+    if count:
+        return max(1, int(count))
+    # the affinity mask on linux; macOS has none
+    if hasattr(os, "sched_getaffinity"):
+        return len(os.sched_getaffinity(0))
+    return os.cpu_count() or 1
 
 
 def single_blas():
