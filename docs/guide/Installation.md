@@ -319,9 +319,9 @@ of the seismic examples, which aren't in the repository (`--seismic-data`, or
 (installation-mpi)=
 ## MPI
 
-pyre finds MPI through its own configuration: if more than one MPI is installed, e.g. the
-system's and the conda environment's, tell it which one to use in `~/.config/pyre/mpi.pfg`, e.g.
-for the Open MPI in the conda environment
+pyre finds an MPI in the system folders by itself. An MPI anywhere else, e.g. in a conda
+environment, needs a configuration file, `~/.config/pyre/mpi.pfg` (or `mpi.yaml`), which also
+picks one when more than one is installed, e.g. for the Open MPI in the conda environment
 
 ```ini
 ; pick an MPI implementation
