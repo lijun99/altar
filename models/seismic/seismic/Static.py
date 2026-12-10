@@ -18,7 +18,8 @@ from altar.models.linear.Linear import Linear
 class Static(Linear, family="altar.models.seismic.static"):
     """
     Static slip inversion, d = G theta: the linear model, with the strike and dip slips of
-    {patches} fault patches as its parameters
+    {patches} fault patches as its first parameters, then any other columns of G, e.g. the
+    ramps of InSAR data
 
     Everything else -- both backends, the gradient, the forward problem -- is the linear model's;
     what I add is a model uncertainty C_p from the uncertain earth model the green's functions
@@ -31,29 +32,28 @@ class Static(Linear, family="altar.models.seismic.static"):
     patches.doc = "the number of fault patches, each with a strike and a dip slip"
 
     green = altar.properties.path(default="static.gf.h5")
-    green.doc = "the green's functions, (observations, 2*patches)"
+    green.doc = "the green's functions, (observations, parameters): the strike slips of the " \
+                "patches, their dip slips, then any other columns, e.g. ramps"
 
     # the inputs for estimating the model uncertainty C_p, with cp=altar.models.cp.adaptive
     cmu_file = altar.properties.path(default="static.Cmu.h5")
     cmu_file.doc = "C_mu, the covariance of the uncertain earth model inputs mu, (n x n)"
 
     kmu_file = altar.properties.path(default="static.kernel.h5")
-    kmu_file.doc = "the sensitivity kernels dG/dmu_i, one (observations x 2*patches) dataset each"
+    kmu_file.doc = "the sensitivity kernels dG/dmu_i, one (observations x parameters) dataset each"
 
 
-    # protocol obligations
-    @altar.export
-    def initialize(self, application):
+    # implementation details
+    def _makeImpl(self):
         """
-        The linear model's setup, plus a check that my parameters match my patches
+        Check that my parameters hold the slips of my patches, before my backend loads G
         """
-        super().initialize(application=application)
-        if self.patches is not None and self.parameters != 2 * self.patches:
+        if self.patches is not None and self.parameters < 2 * self.patches:
             self.error.log(
-                f"the static model with {self.patches} patches needs {2 * self.patches} "
-                f"parameters, but its parameter sets hold {self.parameters}")
+                f"the static model with {self.patches} patches needs at least {2 * self.patches} "
+                f"parameters, their slips, but its parameter sets hold {self.parameters}")
             raise SystemExit(1)
-        return self
+        return super()._makeImpl()
 
 
     def compute_cp(self, theta):
