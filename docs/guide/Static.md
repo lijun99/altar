@@ -100,7 +100,8 @@ checks it against the data (see {ref}`below <static-forward>`). Without `--confi
 : the directory with the input files.
 
 `patches`
-: the number of patches; the parameter sets must hold `2 * patches` parameters.
+: the number of patches, optional; their `2 * patches` strike and dip slips are the first
+  parameters, any others, e.g. the ramps of InSAR data, come after them.
 
 `green`
 : the file with the Green's functions.
