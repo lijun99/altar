@@ -102,7 +102,7 @@ def cpu():
         example("altar-mogi", "mogi", "mogi.pfg", 0, synthetic="mogi.py"),
         example("altar-cdm", "cdm", "cdm.pfg", 0, synthetic="cdm.py"),
         example("altar-reverso", "reverso", "reverso.pfg", 0, synthetic="reverso.py"),
-        example("gaussian", "gaussian", "gaussian.pfg", 0),
+        example("gaussian", "gaussian", "gaussian.pfg", 0, needs=("mpi",)),
         example("slipmodel", "seismic", "static.pfg", 0, needs=("seismic-data",)),
         example("slipmodel", "seismic", "static.pfg", 0, "--controller=altar.bayesian.cf_catmip",
                 needs=("seismic-data",), variant="cf_catmip"),
