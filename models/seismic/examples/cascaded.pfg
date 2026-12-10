@@ -27,7 +27,8 @@ slipmodel:
         ; the directory with the preset samples
         case = 9patch
 
-        ; number of patches, Nas*Ndd
+        ; number of patches, Nas*Ndd: not a setting of the ensemble, only a value for the
+        ; {slipmodel.model.patches} below; without it, write the counts out
         patches = 9
 
         ; the parameters, shared by the models below

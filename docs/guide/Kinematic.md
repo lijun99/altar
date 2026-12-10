@@ -439,6 +439,10 @@ parameter sets it uses, in the order it expects them, and computes its data like
 columns and its own data. A model with `cascaded = True` contributes at $\beta = 1$ throughout;
 the others are annealed. Otherwise each model is configured as when it runs alone.
 
+The ensemble has no `patches` setting of its own: `patches = 9` there only defines a value that the
+counts of the parameter sets and `t0s` refer to as `{slipmodel.model.patches}`. Without it, write
+the counts out instead.
+
 For the cascading scheme:
 
 1. Run the static inversion:
