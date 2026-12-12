@@ -150,7 +150,10 @@ more parameters than its own.
   model.
 
 The files can be text, raw binary or HDF5, told by their suffix. The Green's functions of the
-example, `9patch/kinematicG.gf.h5` (88 MB), are not in the repository; see `9patch/NOTE`.
+example, `9patch/kinematicG.gf.h5` (88 MB), are too large for the repository: those of each time
+interval are the waveforms of the first delayed by one more interval, and
+`python 9patch/make_green.py`, in the examples, makes them from these waveforms,
+`9patch/kinematicG.waveforms.h5`.
 
 ### Settings
 

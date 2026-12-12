@@ -312,9 +312,9 @@ python tests/run.py linear         # the tests whose names contain "linear"
 
 Each suite runs the framework and model checks, short runs of the examples, and the exact
 posterior test of the linear model. Tests that need something optional are skipped without it:
-jax, cuTile for the volcano models on the GPU, two GPUs for the MPI one, and the 9patch inputs
-of the seismic examples, which aren't in the repository (`--seismic-data`, or
-`$ALTAR_SEISMIC_DATA`). A failed test leaves its log in `test-logs`.
+jax, cuTile for the volcano models on the GPU, and two GPUs for the MPI one. The seismic examples
+make the kinematic Green's functions of the 9patch case first, in their scratch copy. A failed
+test leaves its log in `test-logs`.
 
 (installation-mpi)=
 ## MPI
