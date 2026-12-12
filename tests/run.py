@@ -11,13 +11,12 @@
 Run the tests of an installed AlTar from this source tree: the cpu suite, or the gpu suite,
 for a machine with gpus. A test passes when its command exits
 with 0; an example run must also take its annealing to beta = 1. Tests that need something
-optional are skipped without it: jax, cuTile, the seismic 9patch data, or two gpus.
+optional are skipped without it: jax, cuTile, mpi, or two gpus.
 
     python tests/run.py                          # the cpu suite
     python tests/run.py --gpu                    # the gpu suite
     python tests/run.py --list                   # the tests of a suite, with what they need
     python tests/run.py linear posterior         # the tests whose names contain these words
-    python tests/run.py --gpu --seismic-data ~/data/9patch
 """
 
 import argparse
@@ -103,11 +102,11 @@ def cpu():
         example("altar-cdm", "cdm", "cdm.pfg", 0, synthetic="cdm.py"),
         example("altar-reverso", "reverso", "reverso.pfg", 0, synthetic="reverso.py"),
         example("gaussian", "gaussian", "gaussian.pfg", 0, needs=("mpi",)),
-        example("slipmodel", "seismic", "static.pfg", 0, needs=("seismic-data",)),
+        example("slipmodel", "seismic", "static.pfg", 0),
         example("slipmodel", "seismic", "static.pfg", 0, "--controller=altar.bayesian.cf_catmip",
-                needs=("seismic-data",), variant="cf_catmip"),
-        example("slipmodel", "seismic", "static_perturbation.pfg", 0, needs=("seismic-data",)),
-        example("slipmodel", "seismic", "kinematic.pfg", 0, needs=("seismic-data",)),
+                variant="cf_catmip"),
+        example("slipmodel", "seismic", "static_perturbation.pfg", 0),
+        example("slipmodel", "seismic", "kinematic.pfg", 0),
     ]
     tests.append(Test(name="example:linear:mpi", needs=("mpi",), examples="linear", anneals=True,
                       command=["altar-linear", "--config=linear.pfg", "--job.gpus=0", "--job.tasks=2",
@@ -163,11 +162,11 @@ def gpu():
         example("altar-mogi", "mogi", "mogi.pfg", 1, synthetic="mogi.py", needs=("cutile",)),
         example("altar-cdm", "cdm", "cdm.pfg", 1, synthetic="cdm.py", needs=("cutile",)),
         example("altar-reverso", "reverso", "reverso.pfg", 1, synthetic="reverso.py", needs=("cutile",)),
-        example("slipmodel", "seismic", "static.pfg", 1, needs=("seismic-data",)),
+        example("slipmodel", "seismic", "static.pfg", 1),
         example("slipmodel", "seismic", "static.pfg", 1, "--controller=altar.bayesian.cf_catmip",
-                needs=("seismic-data",), variant="cf_catmip"),
-        example("slipmodel", "seismic", "static_perturbation.pfg", 1, needs=("seismic-data",)),
-        example("slipmodel", "seismic", "kinematic.pfg", 1, needs=("seismic-data",)),
+                variant="cf_catmip"),
+        example("slipmodel", "seismic", "static_perturbation.pfg", 1),
+        example("slipmodel", "seismic", "kinematic.pfg", 1),
     ]
     tests.append(Test(name="example:linear:mpi-2gpus", needs=("mpi", "2gpus"), examples="linear",
                       anneals=True,
@@ -184,7 +183,7 @@ def gpu():
         tests.append(Test(name=f"posterior:linear:gpu:{precision}", cwd=MODELS / "linear/tests",
                           command=[sys.executable, "posterior.py", "--gpu", f"--precision={precision}"]))
         tests.append(Test(name=f"kinematic:gradient-vs-jax:{precision}", examples="seismic",
-                          needs=("jax", "seismic-data"),
+                          needs=("jax",),
                           command=[sys.executable, str(MODELS / "seismic/tests/kinematic_jax.py"),
                                    "--config=kinematic.pfg", f"--job.gpuprecision={precision}",
                                    "--job.chains=8"]))
@@ -200,8 +199,6 @@ def missing(test, options):
             return "jax is not installed"
         if need == "cutile" and (find_spec("cuda") is None or find_spec("cuda.tile") is None):
             return "cuTile is not installed"
-        if need == "seismic-data" and not (options.seismic_data and options.seismic_data.is_dir()):
-            return "no seismic 9patch data; see --seismic-data"
         if need == "mpi" and shutil.which("mpirun") is None:
             return "mpirun is not on the PATH"
         if need == "2gpus" and gpu_count() < 2:
@@ -231,8 +228,9 @@ def run(test, options, env):
         if test.examples:
             scratch = pathlib.Path(tempfile.mkdtemp(prefix=f"altar-test-{test.examples}-"))
             shutil.copytree(MODELS / test.examples / "examples", scratch, dirs_exist_ok=True)
-            if test.examples == "seismic" and options.seismic_data:
-                shutil.copytree(options.seismic_data, scratch / "9patch", dirs_exist_ok=True)
+            if test.examples == "seismic":
+                subprocess.run([sys.executable, "make_green.py"], cwd=scratch / "9patch", env=env,
+                               capture_output=True, check=True, timeout=test.timeout)
             if test.synthetic:
                 subprocess.run([sys.executable, test.synthetic], cwd=scratch / "synthetic", env=env,
                                capture_output=True, check=True, timeout=test.timeout)
@@ -258,7 +256,7 @@ def run(test, options, env):
     except subprocess.TimeoutExpired:
         return False, test.timeout, f"timed out after {test.timeout}s"
     except subprocess.CalledProcessError as error:
-        return False, 0.0, f"making the synthetic data failed: {error}"
+        return False, 0.0, f"making the inputs failed: {error}"
     finally:
         if scratch and not options.keep:
             shutil.rmtree(scratch, ignore_errors=True)
@@ -272,9 +270,6 @@ def main():
     parser.add_argument("--keep", action="store_true", help="keep the scratch directories")
     parser.add_argument("--logs", type=pathlib.Path, default=pathlib.Path("test-logs"),
                         help="where the logs of failed tests go")
-    parser.add_argument("--seismic-data", type=pathlib.Path,
-                        default=os.environ.get("ALTAR_SEISMIC_DATA"),
-                        help="the directory with the seismic 9patch inputs; $ALTAR_SEISMIC_DATA")
     options = parser.parse_args()
 
     tests = gpu() if options.gpu else cpu()
