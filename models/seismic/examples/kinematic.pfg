@@ -11,7 +11,8 @@
 ;        slipmodel.plexus sample --config=kinematic.pfg
 ; then compare the posterior's predicted data to the observed data with
 ;        slipmodel.plexus forward --config=kinematic.pfg
-; the green's functions (kinematicG.gf.h5) are too large for github; see 9patch/NOTE
+; make the green's functions, 9patch/kinematicG.gf.h5, first with
+;        python 9patch/make_green.py
 
 slipmodel:
 

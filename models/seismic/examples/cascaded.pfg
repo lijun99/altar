@@ -16,7 +16,8 @@
 ;        slipmodel.plexus sample --config=cascaded.pfg
 ; 3. and compare each model's predicted data to its observed data with
 ;        slipmodel.plexus forward --config=cascaded.pfg
-; the kinematic green's functions (kinematicG.gf.h5) are too large for github; see 9patch/NOTE
+; make the kinematic green's functions, 9patch/kinematicG.gf.h5, first with
+;        python 9patch/make_green.py
 
 slipmodel:
 

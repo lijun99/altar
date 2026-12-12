@@ -9,7 +9,7 @@
 
 # check the kinematic gradient against jax: a port of the cuda slip history Mb, differentiated
 # exactly, against {Kinematic.gradient}; needs jax (the cpu build will do); from
-# models/seismic/examples, with the 9patch green's functions in place, run
+# models/seismic/examples, after python 9patch/make_green.py, run
 #     python ../tests/kinematic_jax.py --config=kinematic.pfg \
 #         --job.gpuprecision=float64 --job.chains=8
 
