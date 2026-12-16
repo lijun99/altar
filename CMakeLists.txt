@@ -50,6 +50,17 @@ if(ALTAR_BUNDLED_PYRE)
   altar_bundledPyre()
 else()
   find_package(PYRE)
+  # altar stops on configuration errors; a pyre before 1.15 counts each configuration file it
+  # looks for and doesn't find as one, so every app would stop
+  execute_process(
+    COMMAND ${CMAKE_COMMAND} -E env "PYTHONPATH=${PYRE_PREFIX_PATH}/packages:$ENV{PYTHONPATH}"
+            ${Python_EXECUTABLE} -c "import pyre.framework.Executive as e; print(e.__file__); raise SystemExit(not hasattr(e.Executive, 'recordConfigurationError'))"
+    RESULT_VARIABLE _pyre_outdated OUTPUT_VARIABLE _pyre_executive ERROR_QUIET
+    OUTPUT_STRIP_TRAILING_WHITESPACE)
+  if(_pyre_outdated)
+    message(FATAL_ERROR "the pyre in ${PYRE_PREFIX_PATH} (${_pyre_executive}) is missing or older than 1.15; "
+                        "build the one in extern/pyre instead, with -DALTAR_BUNDLED_PYRE=ON")
+  endif()
 endif()
 
 # pybind11, for the python extension modules
