@@ -11,7 +11,7 @@ The 9patchCp static inversion with an adaptive C_p, re-estimated from the mean m
 walk: the perturbation controller over several rounds, and CATMIP, against the fixed point, the
 mean m whose posterior under C_d + C_p(m) has mean m, and the gaussian posterior there
 
-    python adaptive.py                 # perturbation, until C_p settles
+    python adaptive.py                 # perturbation, until C_p settles, undamped and damped
     python adaptive.py --rounds=6 --catmip
     python adaptive.py --gpu
 """
@@ -113,8 +113,10 @@ def main():
     sd = numpy.sqrt(numpy.diag(S))
     print(f"fixed point: {len(traces)} iterations from the initial model, trace C_p "
           + " ".join(f"{t:.4g}" for t in traces[:6]) + f" ... {traces[-1]:.6g}")
-    runs = {"perturbation": ["--controller=altar.bayesian.perturbation"]
-                            + ([f"--controller.rounds={options.rounds}"] if options.rounds else [])}
+    perturbation = ["--controller=altar.bayesian.perturbation"] \
+                   + ([f"--controller.rounds={options.rounds}"] if options.rounds else [])
+    # damping changes the walk to the fixed point, not the fixed point
+    runs = {"perturbation": perturbation, "damped": perturbation + ["--model.cp.damping=0.5"]}
     if options.catmip:
         runs["catmip"] = []
     failures = 0

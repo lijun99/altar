@@ -32,6 +32,11 @@ class Adaptive(altar.component, family="altar.models.cp.adaptive", implements=Cp
     initial_until = altar.properties.float(default=0)
     initial_until.doc = "use {initial_model} instead of the posterior mean while beta <= this"
 
+    damping = altar.properties.float(default=0)
+    damping.validators = altar.constraints.isGreaterEqual(value=0) & altar.constraints.isLess(value=1)
+    damping.doc = "keep this fraction of the previous C_p at each update; 0.5 stops the " \
+                  "two-state cycles of the perturbation controller's walks"
+
 
     @altar.export
     def initialize(self, model, application):
@@ -55,6 +60,8 @@ class Adaptive(altar.component, family="altar.models.cp.adaptive", implements=Cp
         initial = self._initial is not None and beta <= self.initial_until
         mean = self._initial if initial else self.posterior_mean(annealer=annealer, step=step)
         cp = model.compute_cp(theta=mean)
+        if self.damping and self.latest is not None:
+            cp = (1 - self.damping) * cp + self.damping * self.latest
         model.update_covariance(cp=cp)
         self.latest = cp
         annealer.info.log(f"C_p from the {'initial' if initial else 'posterior'} mean model, "
