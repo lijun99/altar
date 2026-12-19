@@ -275,7 +275,9 @@ before each walk, every walk samples the posterior under the $C_p$ in effect exa
 iterate toward the mean model whose posterior gives back its own $C_p$. The first walk takes its
 $C_p$ from the starting samples, so the controller walks on until $C_p$ changes by less than
 `cp_tolerance` (0.01, relative, in the Frobenius norm) between walks, up to `max_rounds` (20). On
-the 9-patch $C_p$ example, it settles in 3 to 5 walks.
+the 9-patch $C_p$ example, it settles in 3 to 5 walks. When $C_p$ is large against $C_d$, the walks
+can alternate between two $C_p$ instead, and stop at `max_rounds` on one of them; a `damping` of
+the adaptive $C_p$, e.g. 0.5, settles them ({ref}`model-uncertainty-cp`).
 
 The sampler has these settings:
 

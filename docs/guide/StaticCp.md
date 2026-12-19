@@ -47,7 +47,11 @@ Any model can take a $C_p$; how it is used is chosen with the model's `cp`:
   - `start`: include $C_p$ once $\beta$ reaches this value; default 0;
   - `initial_model`: a source model, among the model's input files, to estimate $C_p$ from early
     on ...
-  - `initial_until`: ... while $\beta$ is at most this value; default 0.
+  - `initial_until`: ... while $\beta$ is at most this value; default 0;
+  - `damping`: the fraction of the previous $C_p$ to keep at each update, $C_p \leftarrow
+    (1 - d)\, C_p^{\rm new} + d\, C_p^{\rm old}$; default 0. It changes the path to the mean model
+    that gives back its own $C_p$, not that model; 0.5 settles the two-state cycles the
+    {ref}`perturbation <perturbation>` controller's walks can fall into.
 
   The model decides how $C_p$ follows from a mean model; the static model uses the sensitivity
   kernels above, from its settings
